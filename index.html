@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brushstroke — watch a model paint</title>
+<style>
+  :root{--bg:#101317;--panel:#191e24;--line:#303943;--text:#e8edf2;--dim:#8b98a6;--hot:#f0a35e;--cool:#6fd3c7}
+  *{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 80% 0%,#25313b,transparent 40%),var(--bg);color:var(--text);font:15px/1.5 ui-sans-serif,system-ui,sans-serif;min-height:100vh}
+  .wrap{width:min(1080px,94vw);margin:auto;padding:30px 0 60px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;border-bottom:1px solid var(--line);padding-bottom:16px}
+  h1{margin:0;font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.06em;font-weight:650}.tag{color:var(--hot);font:600 .7rem ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
+  .sub{max-width:360px;color:var(--dim);text-align:right}.sub b{color:var(--text);font-weight:500}
+  .grid{display:grid;grid-template-columns:360px 1fr;gap:22px;margin-top:24px}@media(max-width:820px){.grid{grid-template-columns:1fr}.sub{text-align:left}header{flex-direction:column;align-items:flex-start}}
+  .panel{background:linear-gradient(180deg,#1b2128,#151a20);border:1px solid var(--line);border-radius:10px;padding:18px}
+  label{display:block;color:var(--dim);font:600 .68rem ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px}
+  textarea,input{width:100%;background:#0d1116;border:1px solid #2c353f;color:var(--text);border-radius:6px;padding:12px;font:inherit;outline:0}textarea{min-height:100px;resize:vertical}textarea:focus,input:focus{border-color:var(--cool)}
+  .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}button{background:var(--cool);border:0;color:#07231f;font-weight:700;padding:11px 16px;border-radius:6px;cursor:pointer}button.secondary{background:#28323d;color:var(--text)}button:disabled{opacity:.45;cursor:wait}
+  .stage{position:relative;aspect-ratio:3/2;background:#0b0e12;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:14px}
+  #art{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.05)}
+  #mask{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+  .veil{position:absolute;inset:0;display:grid;place-items:center;background:#0b0e12;color:var(--dim);font:13px ui-monospace,monospace;transition:opacity .35s}.veil.hide{opacity:0;pointer-events:none}
+  .status{min-height:22px;color:var(--dim);font:12px ui-monospace,monospace;margin-top:10px}.bar{height:4px;background:#28323d;border-radius:9px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--hot),var(--cool));transition:width .2s}
+  .foot{display:flex;justify-content:space-between;gap:12px;color:var(--dim);font:11px ui-monospace,monospace;margin-top:10px}.foot a{color:var(--cool);text-decoration:none}
+  .badge img{height:18px;margin-top:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="tag">A painting you can watch</div><h1>Brushstroke</h1></div>
+    <div class="sub"><b>One prompt. One image.</b><br>Then the model's picture is uncovered stroke by stroke — or you can take the brush and help.</div>
+  </header>
+  <div class="grid">
+    <section class="panel">
+      <label for="prompt">What should it paint?</label>
+      <textarea id="prompt" placeholder="A tiny lighthouse in a storm, oil paint, warm window light"></textarea>
+      <div class="row">
+        <button id="paint">Paint it</button>
+        <button id="again" class="secondary" disabled>New seed</button>
+      </div>
+      <div class="status" id="status">Ready. The canvas is blank.</div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="foot"><span id="counter">0% revealed</span><a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noreferrer">pollinations.ai</a></div>
+      <div class="badge"><a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg" alt="Made with pollinations.ai"></a></div>
+    </section>
+    <section>
+      <div class="stage">
+        <img id="art" alt="Generated painting" />
+        <canvas id="mask"></canvas>
+        <div class="veil" id="veil">Paint something to begin</div>
+      </div>
+      <div class="foot"><span>Drag on the canvas to uncover it yourself.</span><span id="model">Pollinations image model</span></div>
+    </section>
+  </div>
+</div>
+<script>
+(() => {
+  const art = document.getElementById('art'), mask = document.getElementById('mask'), veil = document.getElementById('veil');
+  const ctx = mask.getContext('2d');
+  let timer = null, points = [], progress = 0, painted = false;
+
+  function fit() {
+    const r = mask.getBoundingClientRect();
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    mask.width = Math.max(1, Math.round(r.width * dpr));
+    mask.height = Math.max(1, Math.round(r.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#f6f1e5';
+    ctx.fillRect(0, 0, r.width, r.height);
+    progress = 0; points = [];
+    update(0);
+  }
+
+  function update(p) {
+    progress = Math.max(0, Math.min(100, Math.round(p)));
+    document.getElementById('bar').style.width = progress + '%';
+    document.getElementById('counter').textContent = progress + '% revealed';
+  }
+
+  function dab(x, y, r, alpha = 1) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function animate() {
+    const w = mask.clientWidth, h = mask.clientHeight;
+    if (!painted || progress >= 99) { clearInterval(timer); timer = null; if (progress >= 99) document.getElementById('status').textContent = 'Done. Take the brush if you want to finish the corners.'; return; }
+    const n = 2 + Math.floor(Math.random() * 4);
+    for (let i = 0; i < n; i++) {
+      const x = w * (.08 + Math.random() * .84);
+      const y = h * (.08 + Math.random() * .84);
+      const r = 12 + Math.random() * 34;
+      for (let j = 0; j < 4; j++) dab(x + (Math.random() - .5) * r, y + (Math.random() - .5) * r, r * (0.5 + Math.random() * .5), .85);
+    }
+    update(progress + 1 + Math.random() * 2.2);
+  }
+
+  function resetMask() {
+    clearInterval(timer); timer = null;
+    fit();
+    veil.classList.remove('hide');
+    veil.textContent = 'Preparing the paint…';
+    painted = false;
+  }
+
+  async function paint() {
+    const p = document.getElementById('prompt').value.trim();
+    if (!p) return document.getElementById('prompt').focus();
+    resetMask();
+    document.getElementById('paint').disabled = true;
+    document.getElementById('again').disabled = true;
+    document.getElementById('status').textContent = 'The model is mixing colors…';
+    const seed = Math.floor(Math.random() * 1e9);
+    const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(p) + '?width=1152&height=768&seed=' + seed + '&nologo=true&model=flux';
+    art.onload = () => {
+      painted = true;
+      veil.classList.add('hide');
+      document.getElementById('status').textContent = 'Painting… watch the strokes, or drag to uncover.';
+      document.getElementById('again').disabled = false;
+      document.getElementById('paint').disabled = false;
+      timer = setInterval(animate, 90);
+    };
+    art.onerror = () => {
+      document.getElementById('status').textContent = 'The model did not answer. Try a different prompt.';
+      document.getElementById('paint').disabled = false;
+    };
+    art.src = url;
+  }
+
+  mask.addEventListener('pointerdown', (e) => {
+    if (!painted) return;
+    const r = mask.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    let drawing = true;
+    const move = (ev) => {
+      if (!drawing) return;
+      const x2 = ev.clientX - r.left, y2 = ev.clientY - r.top;
+      const dist = Math.hypot(x2 - x, y2 - y);
+      dab(x2, y2, 24 + Math.min(28, dist * .35), .9);
+    };
+    const up = () => { drawing = false; window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+    dab(x, y, 24, .9);
+  });
+
+  document.getElementById('paint').addEventListener('click', paint);
+  document.getElementById('again').addEventListener('click', paint);
+  document.getElementById('prompt').addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') paint(); });
+  addEventListener('resize', () => { if (painted) fit(); });
+  fit();
+})();
+</script>
+</body>
+</html>
