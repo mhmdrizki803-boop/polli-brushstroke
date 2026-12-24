@@ -23,6 +23,7 @@
   .status{min-height:22px;color:var(--dim);font:12px ui-monospace,monospace;margin-top:10px}.bar{height:4px;background:#28323d;border-radius:9px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--hot),var(--cool));transition:width .2s}
   .foot{display:flex;justify-content:space-between;gap:12px;color:var(--dim);font:11px ui-monospace,monospace;margin-top:10px}.foot a{color:var(--cool);text-decoration:none}
   .badge img{height:18px;margin-top:15px}
+  polli-connect{display:block;max-width:280px;margin-top:12px}
 </style>
 </head>
 <body>
@@ -42,6 +43,7 @@
       <div class="status" id="status">Ready. The canvas is blank.</div>
       <div class="bar"><i id="bar"></i></div>
       <div class="foot"><span id="counter">0% revealed</span><a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noreferrer">pollinations.ai</a></div>
+      <polli-connect budget="5" expiry="7"></polli-connect>
       <div class="badge"><a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg" alt="Made with pollinations.ai"></a></div>
     </section>
     <section>
@@ -54,11 +56,15 @@
     </section>
   </div>
 </div>
+<script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
 <script>
 (() => {
   const art = document.getElementById('art'), mask = document.getElementById('mask'), veil = document.getElementById('veil');
   const ctx = mask.getContext('2d');
   let timer = null, points = [], progress = 0, painted = false;
+  let userKey = null;
+  const connect = document.querySelector('polli-connect');
+  connect?.addEventListener('change', () => { userKey = connect.apiKey || null; });
 
   function fit() {
     const r = mask.getBoundingClientRect();
@@ -117,7 +123,7 @@
     document.getElementById('again').disabled = true;
     document.getElementById('status').textContent = 'The model is mixing colors…';
     const seed = Math.floor(Math.random() * 1e9);
-    const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(p) + '?width=1152&height=768&seed=' + seed + '&nologo=true&model=flux';
+    const fallback = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(p) + '?width=1152&height=768&seed=' + seed + '&nologo=true&model=flux';
     art.onload = () => {
       painted = true;
       veil.classList.add('hide');
@@ -130,7 +136,17 @@
       document.getElementById('status').textContent = 'The model did not answer. Try a different prompt.';
       document.getElementById('paint').disabled = false;
     };
-    art.src = url;
+    if (userKey) {
+      try {
+        const res = await fetch('https://gen.pollinations.ai/image/' + encodeURIComponent(p) + '?width=1152&height=768&seed=' + seed + '&nologo=true', { headers: { Authorization: `Bearer ${userKey}` } });
+        if (!res.ok) throw new Error('gen HTTP ' + res.status);
+        art.src = URL.createObjectURL(await res.blob());
+      } catch {
+        art.src = fallback;
+      }
+    } else {
+      art.src = fallback;
+    }
   }
 
   mask.addEventListener('pointerdown', (e) => {
