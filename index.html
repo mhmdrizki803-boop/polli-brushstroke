@@ -10,166 +10,424 @@
   .wrap{width:min(1080px,94vw);margin:auto;padding:30px 0 60px}
   header{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;border-bottom:1px solid var(--line);padding-bottom:16px}
   h1{margin:0;font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.06em;font-weight:650}.tag{color:var(--hot);font:600 .7rem ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
-  .sub{max-width:360px;color:var(--dim);text-align:right}.sub b{color:var(--text);font-weight:500}
+  .sub{max-width:380px;color:var(--dim);text-align:right}.sub b{color:var(--text);font-weight:500}
   .grid{display:grid;grid-template-columns:360px 1fr;gap:22px;margin-top:24px}@media(max-width:820px){.grid{grid-template-columns:1fr}.sub{text-align:left}header{flex-direction:column;align-items:flex-start}}
   .panel{background:linear-gradient(180deg,#1b2128,#151a20);border:1px solid var(--line);border-radius:10px;padding:18px}
   label{display:block;color:var(--dim);font:600 .68rem ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px}
-  textarea,input{width:100%;background:#0d1116;border:1px solid #2c353f;color:var(--text);border-radius:6px;padding:12px;font:inherit;outline:0}textarea{min-height:100px;resize:vertical}textarea:focus,input:focus{border-color:var(--cool)}
-  .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}button{background:var(--cool);border:0;color:#07231f;font-weight:700;padding:11px 16px;border-radius:6px;cursor:pointer}button.secondary{background:#28323d;color:var(--text)}button:disabled{opacity:.45;cursor:wait}
-  .stage{position:relative;aspect-ratio:3/2;background:#0b0e12;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:14px}
-  #art{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.05)}
-  #mask{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
-  .veil{position:absolute;inset:0;display:grid;place-items:center;background:#0b0e12;color:var(--dim);font:13px ui-monospace,monospace;transition:opacity .35s}.veil.hide{opacity:0;pointer-events:none}
-  .status{min-height:22px;color:var(--dim);font:12px ui-monospace,monospace;margin-top:10px}.bar{height:4px;background:#28323d;border-radius:9px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--hot),var(--cool));transition:width .2s}
+  textarea{width:100%;background:#0d1116;border:1px solid #2c353f;color:var(--text);border-radius:6px;padding:12px;font:inherit;outline:0;min-height:100px;resize:vertical}textarea:focus{border-color:var(--cool)}
+  .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}button{background:var(--cool);border:0;color:#07231f;font-weight:700;padding:11px 16px;border-radius:6px;cursor:pointer}button.secondary{background:#28323d;color:var(--text)}button:disabled{opacity:.45;cursor:not-allowed}
+  .stage{position:relative;aspect-ratio:3/2;background:#f4efe4;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:14px}
+  #art{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;background:#f4efe4}
+  .veil{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;background:#0b0e12;color:var(--dim);font:13px ui-monospace,monospace;transition:opacity .35s}.veil.hide{opacity:0;pointer-events:none}
+  .status{min-height:22px;color:var(--dim);font:12px ui-monospace,monospace;margin-top:10px}.bar{height:4px;background:#28323d;border-radius:9px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--hot),var(--cool));transition:width .12s linear}
   .foot{display:flex;justify-content:space-between;gap:12px;color:var(--dim);font:11px ui-monospace,monospace;margin-top:10px}.foot a{color:var(--cool);text-decoration:none}
   .badge img{height:18px;margin-top:15px}
-  polli-connect{display:block;max-width:280px;margin-top:12px}
+  .error{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border:1px solid #745157;background:#291b20;color:#ffd9de;border-radius:8px;font-size:.86rem;line-height:1.4}.error[hidden]{display:none}.error button{padding:7px 11px;font-size:.78rem}
+  .connect-box{display:grid;gap:8px;margin:0 0 15px;padding:12px;border:1px dashed var(--line);border-radius:8px;background:#12171d}.connect-box.connected{border-style:solid;border-color:#3f6659}.connect-box b{font-size:.88rem;font-weight:650}.connect-note{color:var(--dim);font:12px/1.45 ui-monospace,monospace;margin-top:2px}.connect-box polli-connect{display:block;margin:0;max-width:300px}
+  #brushColor{width:100%;height:38px;background:#0d1116;border:1px solid #2c353f;border-radius:6px;padding:3px;cursor:pointer}
+  #brushSize{width:100%;accent-color:var(--hot);margin:4px 0 0;padding:0;border:0;background:transparent}
+  #brushSizeValue{color:var(--text)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div><div class="tag">A painting you can watch</div><h1>Brushstroke</h1></div>
-    <div class="sub"><b>One prompt. One image.</b><br>Then the model's picture is uncovered stroke by stroke — or you can take the brush and help.</div>
+    <div class="sub"><b>One prompt. One canvas.</b><br>The model paints the picture stroke by stroke — then take the brush and add strokes of your own.</div>
   </header>
   <div class="grid">
     <section class="panel">
+      <div class="connect-box" id="connectBox">
+        <div><b>Connect with Pollinations to paint.</b><div class="connect-note" id="connectNote">The model paints using your own Pollinations balance.</div></div>
+        <polli-connect budget="5" expiry="7" models="text"></polli-connect>
+      </div>
       <label for="prompt">What should it paint?</label>
       <textarea id="prompt" placeholder="A tiny lighthouse in a storm, oil paint, warm window light"></textarea>
       <div class="row">
-        <button id="paint">Paint it</button>
-        <button id="again" class="secondary" disabled>New seed</button>
+        <button id="paint" type="button">Paint it</button>
+        <button id="again" class="secondary" type="button" disabled>Paint again</button>
       </div>
-      <div class="status" id="status">Ready. The canvas is blank.</div>
+      <div class="error" id="error" role="alert" hidden><span id="errorText"></span><button id="retry" class="secondary" type="button">Try again</button></div>
+      <div class="status" id="status">Ready. Sign in and describe a painting.</div>
       <div class="bar"><i id="bar"></i></div>
-      <div class="foot"><span id="counter">0% revealed</span><a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noreferrer">pollinations.ai</a></div>
-      <polli-connect budget="5" expiry="7"></polli-connect>
+      <div class="foot"><span id="counter">0 strokes</span><a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noreferrer">pollinations.ai</a></div>
+      <div class="row" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+        <div style="flex:1;min-width:92px"><label for="brushColor">Your brush</label><input id="brushColor" type="color" value="#f0a35e"></div>
+        <div style="flex:1.4;min-width:130px"><label for="brushSize">Width <span id="brushSizeValue">10</span></label><input id="brushSize" type="range" min="2" max="36" value="10"></div>
+      </div>
       <div class="badge"><a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg" alt="Made with pollinations.ai"></a></div>
     </section>
     <section>
       <div class="stage">
-        <img id="art" alt="Generated painting" />
-        <canvas id="mask"></canvas>
-        <div class="veil" id="veil">Paint something to begin</div>
+        <canvas id="art" aria-label="Painting canvas"></canvas>
+        <div class="veil" id="veil">Connect and press Paint it to begin</div>
       </div>
-      <div class="foot"><span>Drag on the canvas to uncover it yourself.</span><span id="model">Pollinations image model</span></div>
+      <div class="foot"><span>Drag on the canvas to add your own strokes.</span><span id="model">Pollinations text model → canvas strokes</span></div>
     </section>
   </div>
 </div>
 <script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
 <script>
 (() => {
-  const art = document.getElementById('art'), mask = document.getElementById('mask'), veil = document.getElementById('veil');
-  const ctx = mask.getContext('2d');
-  let timer = null, points = [], progress = 0, painted = false;
-  let userKey = null;
+  const W = 1000, H = 667;
+  const canvas = document.getElementById('art'), ctx = canvas.getContext('2d');
+  const veil = document.getElementById('veil'), bar = document.getElementById('bar');
+  const counter = document.getElementById('counter'), status = document.getElementById('status');
+  const promptInput = document.getElementById('prompt'), paintBtn = document.getElementById('paint'), againBtn = document.getElementById('again');
+  const errorBox = document.getElementById('error'), errorText = document.getElementById('errorText'), retryBtn = document.getElementById('retry');
+  const colorInput = document.getElementById('brushColor'), sizeInput = document.getElementById('brushSize'), sizeValue = document.getElementById('brushSizeValue');
   const connect = document.querySelector('polli-connect');
-  connect?.addEventListener('change', () => { userKey = connect.apiKey || null; });
+  const connectBox = document.getElementById('connectBox'), connectNote = document.getElementById('connectNote');
 
-  function fit() {
-    const r = mask.getBoundingClientRect();
+  let painting = null;
+  let userStrokes = [];
+  let drawnCount = 0;
+  let currentProgress = 0;
+  let animating = false;
+  let raf = null;
+  let lastTs = 0;
+  let busyNow = false;
+  let hasPainting = false;
+  let seq = 0;
+  let activePointer = null;
+
+  const getKey = () => (connect && connect.apiKey) || '';
+
+  function updateControls() {
+    const connected = !!getKey();
+    paintBtn.disabled = busyNow || !connected;
+    againBtn.disabled = busyNow || !connected || !hasPainting;
+    retryBtn.disabled = busyNow || !connected;
+    connectBox.classList.toggle('connected', connected);
+    connectNote.textContent = connected
+      ? 'Connected — the model paints using your own Pollinations balance.'
+      : 'The model paints using your own Pollinations balance.';
+  }
+  connect?.addEventListener('change', updateControls);
+  addEventListener('load', updateControls);
+  if (window.customElements?.whenDefined) customElements.whenDefined('polli-connect').then(updateControls).catch(() => {});
+  sizeInput.addEventListener('input', () => { sizeValue.textContent = sizeInput.value; });
+
+  function clearError() {
+    errorBox.hidden = true;
+    errorText.textContent = '';
+  }
+
+  function showError(message) {
+    busyNow = false;
+    status.textContent = '';
+    errorText.textContent = message;
+    errorBox.hidden = false;
+    updateControls();
+  }
+
+  function parseJSON(text) {
+    let s = text.trim().replace(/^```(?:json)?/i, '').replace(/```$/,'').trim();
+    try { return JSON.parse(s); } catch {}
+    const a = s.indexOf('{'), b = s.lastIndexOf('}');
+    if (a >= 0 && b > a) { try { return JSON.parse(s.slice(a, b + 1)); } catch {} }
+    return null;
+  }
+
+  function validColor(c) {
+    return typeof c === 'string' && /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(c.trim()) ? c.trim() : '#40566d';
+  }
+
+  function normalizeStroke(raw) {
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.points)) return null;
+    const rawPoints = raw.points
+      .filter((p) => Array.isArray(p) && p.length >= 2)
+      .map((p) => [Number(p[0]), Number(p[1])])
+      .filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]))
+      .slice(0, 16);
+    if (!rawPoints.length) return null;
+    const maxCoord = Math.max(...rawPoints.map((p) => Math.max(Math.abs(p[0]), Math.abs(p[1]))));
+    const normalizedInput = maxCoord <= 1.5;
+    let width = Number(raw.width);
+    if (!Number.isFinite(width) || width <= 0) width = 8;
+    if (normalizedInput) width *= W;
+    else if (width <= 1) width *= W;
+    width = Math.max(1, Math.min(260, width));
+    const points = rawPoints.map(([x, y]) => {
+      const nx = normalizedInput ? x : x / W;
+      const ny = normalizedInput ? y : y / H;
+      return [Math.max(0, Math.min(1, nx)), Math.max(0, Math.min(1, ny))];
+    });
+    return { color: validColor(raw.color), width, points };
+  }
+
+  function parsePainting(text) {
+    const data = parseJSON(text);
+    if (!data) throw new Error('The model did not return valid JSON');
+    const list = Array.isArray(data) ? data : Array.isArray(data.strokes) ? data.strokes : null;
+    if (!list) throw new Error('The model returned no stroke list');
+    const strokes = list.map(normalizeStroke).filter(Boolean).slice(0, 80);
+    if (strokes.length < 4) throw new Error('The model returned too few strokes');
+    return { title: typeof data.title === 'string' ? data.title.trim() : '', strokes };
+  }
+
+  function strokePrompt(prompt) {
+    return `You are a painter controlling a brush with numbered strokes. Paint this idea on a 1000 x 667 canvas: "${prompt}".
+Return ONLY valid JSON with no markdown and no commentary:
+{"title":"short title","strokes":[{"color":"#rrggbb","width":12,"points":[[x,y],[x,y]]}]}
+Rules:
+- Use 26 to 40 strokes, ordered back to front: broad background first, then large shapes, then details.
+- Coordinates are in 1000 x 667 canvas pixels: x from 0 to 1000, y from 0 to 667.
+- Each stroke has 2 to 6 points. Use several points for curves and contours.
+- width is in canvas pixels: background 120-240, large objects 25-80, details 2-14.
+- Every color is a #rrggbb hex string. Keep a small, coherent palette.
+- Make the subject recognizable. No text, no extra keys, no explanation outside the JSON.`;
+  }
+
+  async function requestPainting(prompt) {
+    const key = getKey();
+    if (!key) throw new Error('Connect with Pollinations first');
+    let res;
+    try {
+      res = await fetch('https://gen.pollinations.ai/v1/chat/completions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'openai/gpt-5.4-nano', messages: [{ role: 'user', content: strokePrompt(prompt) }] })
+      });
+    } catch {
+      throw new Error('Network error contacting Pollinations');
+    }
+    if (!res.ok) throw new Error('Pollinations request failed (HTTP ' + res.status + ')');
+    let data;
+    try { data = await res.json(); } catch { throw new Error('Pollinations returned an unreadable reply'); }
+    const content = String(data?.choices?.[0]?.message?.content || '').trim();
+    if (!content) throw new Error('Pollinations returned an empty reply');
+    return parsePainting(content);
+  }
+
+  function resizeCanvas() {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    mask.width = Math.max(1, Math.round(r.width * dpr));
-    mask.height = Math.max(1, Math.round(r.height * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#f6f1e5';
-    ctx.fillRect(0, 0, r.width, r.height);
-    progress = 0; points = [];
-    update(0);
+    const bw = Math.max(1, Math.round(r.width * dpr));
+    const bh = Math.max(1, Math.round(r.height * dpr));
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw;
+      canvas.height = bh;
+    }
+    drawScene();
   }
 
-  function update(p) {
-    progress = Math.max(0, Math.min(100, Math.round(p)));
-    document.getElementById('bar').style.width = progress + '%';
-    document.getElementById('counter').textContent = progress + '% revealed';
-  }
-
-  function dab(x, y, r, alpha = 1) {
+  function drawStroke(stroke, w, h, fraction = 1) {
+    const pts = stroke.points;
+    if (!pts || !pts.length || fraction <= 0) return;
+    const color = stroke.color || '#40566d';
+    const width = Math.max(1, (stroke.width || 8) * (w / W));
+    const P = pts.map(([x, y]) => [x * w, y * h]);
     ctx.save();
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (P.length === 1) {
+      ctx.beginPath();
+      ctx.arc(P[0][0], P[0][1], Math.max(0.7, width / 2), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+    const lengths = [];
+    let total = 0;
+    for (let i = 1; i < P.length; i++) {
+      const d = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+      lengths.push(d);
+      total += d;
+    }
+    if (total < 0.01) {
+      ctx.beginPath();
+      ctx.arc(P[0][0], P[0][1], Math.max(0.7, width / 2), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+    let remaining = total * Math.max(0, Math.min(1, fraction));
     ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(P[0][0], P[0][1]);
+    for (let i = 1; i < P.length && remaining > 0; i++) {
+      const seg = lengths[i - 1];
+      if (remaining >= seg) {
+        ctx.lineTo(P[i][0], P[i][1]);
+        remaining -= seg;
+      } else {
+        const t = seg ? remaining / seg : 0;
+        ctx.lineTo(P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t);
+        remaining = 0;
+      }
+    }
+    ctx.stroke();
     ctx.restore();
   }
 
-  function animate() {
-    const w = mask.clientWidth, h = mask.clientHeight;
-    if (!painted || progress >= 99) { clearInterval(timer); timer = null; if (progress >= 99) document.getElementById('status').textContent = 'Done. Take the brush if you want to finish the corners.'; return; }
-    const n = 2 + Math.floor(Math.random() * 4);
-    for (let i = 0; i < n; i++) {
-      const x = w * (.08 + Math.random() * .84);
-      const y = h * (.08 + Math.random() * .84);
-      const r = 12 + Math.random() * 34;
-      for (let j = 0; j < 4; j++) dab(x + (Math.random() - .5) * r, y + (Math.random() - .5) * r, r * (0.5 + Math.random() * .5), .85);
+  function drawScene() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    const dpr = canvas.width / w;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#f4efe4';
+    ctx.fillRect(0, 0, w, h);
+    if (painting) {
+      const strokes = painting.strokes;
+      const completed = Math.min(drawnCount, strokes.length);
+      for (let i = 0; i < completed; i++) drawStroke(strokes[i], w, h, 1);
+      if (drawnCount < strokes.length && currentProgress > 0) {
+        drawStroke(strokes[drawnCount], w, h, currentProgress);
+      }
     }
-    update(progress + 1 + Math.random() * 2.2);
+    for (const stroke of userStrokes) drawStroke(stroke, w, h, 1);
   }
 
-  function resetMask() {
-    clearInterval(timer); timer = null;
-    fit();
-    veil.classList.remove('hide');
-    veil.textContent = 'Preparing the paint…';
-    painted = false;
+  function updateProgress() {
+    const total = painting ? painting.strokes.length : 0;
+    if (!total) {
+      bar.style.width = '0%';
+      counter.textContent = '0 strokes';
+      return;
+    }
+    const frac = Math.min(total, drawnCount + (drawnCount < total ? currentProgress : 0));
+    bar.style.width = Math.round((frac / total) * 100) + '%';
+    const shown = Math.min(total, drawnCount + (drawnCount < total ? 1 : 0));
+    counter.textContent = `${shown} / ${total} strokes`;
+  }
+
+  function stopAnimation() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = null;
+    animating = false;
+    lastTs = 0;
+  }
+
+  function animate(ts) {
+    if (!animating || !painting) return;
+    if (!lastTs) {
+      lastTs = ts;
+      drawScene();
+      raf = requestAnimationFrame(animate);
+      return;
+    }
+    let remaining = Math.min(48, Math.max(0, ts - lastTs));
+    lastTs = ts;
+    while (remaining > 0 && drawnCount < painting.strokes.length) {
+      const stroke = painting.strokes[drawnCount];
+      const dur = 85 + Math.min(180, (stroke.points.length || 1) * 30);
+      const need = (1 - currentProgress) * dur;
+      if (remaining >= need) {
+        remaining -= need;
+        drawnCount++;
+        currentProgress = 0;
+      } else {
+        currentProgress += remaining / dur;
+        remaining = 0;
+      }
+    }
+    drawScene();
+    const shown = Math.min(painting.strokes.length, drawnCount + (drawnCount < painting.strokes.length ? 1 : 0));
+    status.textContent = `The model is painting stroke ${Math.max(1, shown)} of ${painting.strokes.length}…`;
+    updateProgress();
+    if (drawnCount >= painting.strokes.length) {
+      animating = false;
+      raf = null;
+      currentProgress = 0;
+      drawScene();
+      updateProgress();
+      busyNow = false;
+      status.textContent = 'Done — add your own strokes with the brush.';
+      updateControls();
+      return;
+    }
+    raf = requestAnimationFrame(animate);
   }
 
   async function paint() {
-    const p = document.getElementById('prompt').value.trim();
-    if (!p) return document.getElementById('prompt').focus();
-    resetMask();
-    document.getElementById('paint').disabled = true;
-    document.getElementById('again').disabled = true;
-    document.getElementById('status').textContent = 'The model is mixing colors…';
-    const seed = Math.floor(Math.random() * 1e9);
-    const fallback = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(p) + '?width=1152&height=768&seed=' + seed + '&nologo=true&model=flux';
-    art.onload = () => {
-      painted = true;
+    if (busyNow) return;
+    if (!getKey()) {
+      showError('Connect with Pollinations above, then try again.');
+      return;
+    }
+    const p = promptInput.value.trim();
+    if (!p) { promptInput.focus(); return; }
+    clearError();
+    stopAnimation();
+    const my = ++seq;
+    painting = null;
+    userStrokes = [];
+    drawnCount = 0;
+    currentProgress = 0;
+    hasPainting = false;
+    veil.classList.remove('hide');
+    veil.textContent = 'Mixing paint…';
+    bar.style.width = '0%';
+    counter.textContent = '0 strokes';
+    status.textContent = 'The model is planning its strokes…';
+    busyNow = true;
+    updateControls();
+    try {
+      const result = await requestPainting(p);
+      if (my !== seq) return;
+      painting = result;
+      drawnCount = 0;
+      currentProgress = 0;
+      hasPainting = true;
       veil.classList.add('hide');
-      document.getElementById('status').textContent = 'Painting… watch the strokes, or drag to uncover.';
-      document.getElementById('again').disabled = false;
-      document.getElementById('paint').disabled = false;
-      timer = setInterval(animate, 90);
-    };
-    art.onerror = () => {
-      document.getElementById('status').textContent = 'The model did not answer. Try a different prompt.';
-      document.getElementById('paint').disabled = false;
-    };
-    if (userKey) {
-      try {
-        const res = await fetch('https://gen.pollinations.ai/image/' + encodeURIComponent(p) + '?width=1152&height=768&seed=' + seed + '&nologo=true', { headers: { Authorization: `Bearer ${userKey}` } });
-        if (!res.ok) throw new Error('gen HTTP ' + res.status);
-        art.src = URL.createObjectURL(await res.blob());
-      } catch {
-        art.src = fallback;
-      }
-    } else {
-      art.src = fallback;
+      updateProgress();
+      status.textContent = `The model is painting stroke 1 of ${painting.strokes.length}…`;
+      animating = true;
+      lastTs = 0;
+      raf = requestAnimationFrame(animate);
+    } catch (e) {
+      if (my !== seq) return;
+      veil.classList.remove('hide');
+      veil.textContent = 'The model stopped. Try again.';
+      showError('The model could not paint: ' + e.message + '.');
     }
   }
 
-  mask.addEventListener('pointerdown', (e) => {
-    if (!painted) return;
-    const r = mask.getBoundingClientRect();
-    const x = e.clientX - r.left, y = e.clientY - r.top;
-    let drawing = true;
-    const move = (ev) => {
-      if (!drawing) return;
-      const x2 = ev.clientX - r.left, y2 = ev.clientY - r.top;
-      const dist = Math.hypot(x2 - x, y2 - y);
-      dab(x2, y2, 24 + Math.min(28, dist * .35), .9);
-    };
-    const up = () => { drawing = false; window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
-    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
-    dab(x, y, 24, .9);
-  });
+  function eventPoint(e) {
+    const r = canvas.getBoundingClientRect();
+    return [
+      Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)),
+      Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))
+    ];
+  }
 
-  document.getElementById('paint').addEventListener('click', paint);
-  document.getElementById('again').addEventListener('click', paint);
-  document.getElementById('prompt').addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') paint(); });
-  addEventListener('resize', () => { if (painted) fit(); });
-  fit();
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!hasPainting) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    activePointer = e.pointerId;
+    try { canvas.setPointerCapture(activePointer); } catch {}
+    const logicalWidth = Math.max(1, parseFloat(sizeInput.value) * (W / Math.max(1, canvas.clientWidth)));
+    userStrokes.push({ color: colorInput.value, width: logicalWidth, points: [eventPoint(e)] });
+    drawScene();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== activePointer) return;
+    const stroke = userStrokes[userStrokes.length - 1];
+    if (!stroke) return;
+    const p = eventPoint(e);
+    const prev = stroke.points[stroke.points.length - 1];
+    const r = canvas.getBoundingClientRect();
+    if (Math.hypot((p[0] - prev[0]) * r.width, (p[1] - prev[1]) * r.height) < 2) return;
+    stroke.points.push(p);
+    drawScene();
+  });
+  const endPointer = (e) => { if (e.pointerId === activePointer) activePointer = null; };
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+
+  paintBtn.addEventListener('click', paint);
+  againBtn.addEventListener('click', paint);
+  retryBtn.addEventListener('click', paint);
+  promptInput.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !busyNow) paint(); });
+  addEventListener('resize', resizeCanvas);
+  if (window.ResizeObserver) new ResizeObserver(resizeCanvas).observe(canvas);
+  resizeCanvas();
+  updateProgress();
+  updateControls();
 })();
 </script>
 </body>
